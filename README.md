@@ -108,3 +108,14 @@ cached computations beyond the local GPU KV cache.
 | Concurrency | 8 | 4 |
 | Requests per Run | 240 | 240 |
 | Repetitions | 3 | 3 |
+
+
+## Evaluation Metrics
+
+- **Time to First Token (TTFT):** Time taken to receive the first generated token after submitting a request.
+- **Time Per Output Token (TPOT):** Average time taken to generate each subsequent output token.
+- **End-to-End Latency:** Total time required to complete an inference request.
+- **Output Throughput:** Number of output tokens generated per second.
+- **Request Throughput:** Number of successfully completed requests per second.
+- **Prefix Cache Hit Rate:** Percentage of queried prefix tokens successfully reused from the native vLLM prefix cache.
+- **External KV Cache Hit Rate:** Percentage of queried tokens successfully retrieved from the external KV cache through LMCache.
