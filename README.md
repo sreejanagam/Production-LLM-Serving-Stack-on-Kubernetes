@@ -1,4 +1,30 @@
-# Production-LLM-Serving-Stack-on-Kubernetes
+<h1 align="center">
+  Production LLM Serving Stack on Kubernetes
+</h1>
+
+<p align="center">
+  <strong>
+    High-throughput LLM serving, prefix-aware routing,
+    and KV cache optimization on GKE.
+  </strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white" alt="Python">
+  <img src="https://img.shields.io/badge/vLLM-Inference-6854C4" alt="vLLM">
+  <img src="https://img.shields.io/badge/Kubernetes-GKE-326CE5?logo=kubernetes&logoColor=white" alt="Kubernetes">
+  <img src="https://img.shields.io/badge/NVIDIA-L4-76B900?logo=nvidia&logoColor=white" alt="NVIDIA">
+  <img src="https://img.shields.io/badge/LMCache-KV_Cache-168879" alt="LMCache">
+  <img src="https://img.shields.io/badge/Prometheus-Monitoring-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
+</p>
+
+<p align="center">
+  <a href="#system-architecture">Architecture</a> ·
+  <a href="#experiments-and-results">Benchmark Results</a> ·
+  <a href="docs/SETUP.md">Setup Guide</a> ·
+  <a href="docs/EXPERIMENTS.md">Experiments</a>
+</p>
+
 A Kubernetes-based LLM serving project that investigates how request routing, prefix reuse, and external KV caching affect inference latency and throughput under concurrent workloads. The system uses vLLM on Google Kubernetes Engine (GKE) and evaluates routing and caching strategies through controlled performance benchmarks.
 
 Serving a Large Language Model efficiently to multiple users simultaneously is a significant engineering challenge.<br>
