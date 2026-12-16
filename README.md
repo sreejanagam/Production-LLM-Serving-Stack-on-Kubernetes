@@ -22,16 +22,17 @@ In this project, we deploy an LLM on Google Kubernetes Engine (GKE) using vLLM a
 
 ### Experiment 1: Round-Robin vs. Prefix-Aware Routing
 
-![Round-Robin vs Prefix-Aware Routing](routing-comparison.png)
+![Round-Robin vs Prefix-Aware Routing](assets/routing-comparison.png)
 
-**Key Takeaway:**
+**Observations:**
 
-Prefix-aware routing increased the prefix cache hit rate
-from **56.04% to 79.22%** and reduced P95 Time to First
-Token (TTFT) by **18.33%**, while maintaining comparable
-throughput.
+Prefix-aware routing consistently achieved lower P95 TTFT
+across all three benchmark runs compared to round-robin routing.
 
-By routing requests with shared prompt prefixes to replicas
-likely to contain the relevant KV cache, prefix-aware routing
-reduces redundant prefill computation and improves inference
-responsiveness under the tested concurrent RAG workload.
+The prefix cache hit rate increased from 56.04% to 79.22%,
+while P95 TTFT decreased by 18.33%, with nearly unchanged
+output throughput.
+
+These results highlight the importance of cache locality
+in reducing redundant prefill computation and improving
+inference responsiveness.
