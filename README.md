@@ -9,16 +9,29 @@ In this project, we deploy an LLM on Google Kubernetes Engine (GKE) using vLLM a
 ## Tech Stack
 
 - Python
-- Bash
 - vLLM
-- Kubernetes
-- Docker
-- Helm
 - Google Cloud Platform (GCP)
 - Google Kubernetes Engine (GKE)
 - NVIDIA L4 GPU
 - Hugging Face
 - LMCache
 - Prometheus
-- Locust
 - OpenAI-compatible API
+
+## Experiments and Results
+
+### Experiment 1: Round-Robin vs. Prefix-Aware Routing
+
+![Round-Robin vs Prefix-Aware Routing](routing-comparison.png)
+
+**Key Takeaway:**
+
+Prefix-aware routing increased the prefix cache hit rate
+from **56.04% to 79.22%** and reduced P95 Time to First
+Token (TTFT) by **18.33%**, while maintaining comparable
+throughput.
+
+By routing requests with shared prompt prefixes to replicas
+likely to contain the relevant KV cache, prefix-aware routing
+reduces redundant prefill computation and improves inference
+responsiveness under the tested concurrent RAG workload.
