@@ -36,3 +36,75 @@ output throughput.
 These results highlight the importance of cache locality
 in reducing redundant prefill computation and improving
 inference responsiveness.
+
+### Experiment 2: vLLM vs. vLLM + LMCache
+
+![LMCache Integration Results](assets/lmcache-comparison.png)
+
+**Observations:**
+
+LMCache successfully enabled external KV cache reuse,
+achieving a 39% external cache hit rate.
+
+However, P95 TTFT increased and output throughput decreased
+slightly under the tested workload. This demonstrates that
+external KV cache reuse does not always translate into
+improved inference performance.
+
+## System Architecture
+
+The system has GPU-enabled vLLM inference replicas deployed on Google Kubernetes Engine (GKE), with a centralized vLLM router responsible for distributing incoming requests in the multi-replica routing experiment.
+
+- **Inference Engine:** vLLM serves the model using continuous batching, PagedAttention, and native prefix caching.
+- **Routing Layer:** The vLLM production-stack router distributes requests across inference replicas.
+- **KV Cache Management:** LMCache enables external KV cache storage and retrieval through CPU offloading.
+- **Infrastructure:** Kubernetes manages inference deployments, services, and GPU resource allocation.
+- **Observability:** Prometheus collects inference metrics, which can be visualized using Grafana.
+- **Benchmarking:** Python-based benchmark scripts generate concurrent workloads and record performance metrics.
+
+### Experiment 1 — Request Routing Architecture
+
+![Request Routing Architecture](assets/routing-architecture.png)
+
+It has two vLLM replicas behind a router to evaluate round-robin and prefix-aware routing strategies under concurrent workloads.
+
+### Experiment 2 — External KV Cache Reuse Architecture
+
+![External KV Cache Architecture](assets/lmcache-architecture.png)
+
+It has a single vLLM replica integrated with LMCache to evaluate external KV cache reuse through CPU offloading and its impact on inference performance.
+
+## How Request Routing Works
+
+When multiple vLLM replicas serve the same model, the routing
+strategy determines which replica processes each incoming request.
+
+### Round-Robin Routing
+
+Distributes incoming requests sequentially across available
+inference replicas without considering cached prompt prefixes.
+
+### Prefix-Aware Routing
+
+Routes requests to replicas likely to contain the KV cache
+associated with matching prompt prefixes, reducing redundant
+prefill computations.
+
+### KV Cache Management with LMCache
+
+LMCache enables external storage and retrieval of previously
+computed KV cache blocks, allowing inference requests to reuse
+cached computations beyond the local GPU KV cache.
+
+## Experimental Configuration
+
+| Parameter | Experiment 1 | Experiment 2 |
+|---|---|---|
+| Model | Qwen2.5-1.5B-Instruct | Qwen2.5-1.5B-Instruct |
+| GPU | NVIDIA L4 | NVIDIA L4 |
+| Inference Engine | vLLM | vLLM |
+| Replicas | 2 | 1 |
+| Workload | Synthetic RAG | Synthetic RAG |
+| Concurrency | 8 | 4 |
+| Requests per Run | 240 | 240 |
+| Repetitions | 3 | 3 |
