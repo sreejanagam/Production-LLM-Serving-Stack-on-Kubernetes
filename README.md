@@ -18,6 +18,13 @@
   <img src="https://img.shields.io/badge/Prometheus-Monitoring-E6522C?logo=prometheus&logoColor=white" alt="Prometheus">
 </p>
 
+<p align="center">
+  <a href="#system-architecture">Architecture</a> ·
+  <a href="#experiments-and-results">Benchmark Results</a> ·
+  <a href="docs/SETUP.md">Setup Guide</a> ·
+  <a href="docs/EXPERIMENTS.md">Experiments</a>
+</p>
+
 A Kubernetes-based LLM serving project that investigates how request routing, prefix reuse, and external KV caching affect inference latency and throughput under concurrent workloads. The system uses vLLM on Google Kubernetes Engine (GKE) and evaluates routing and caching strategies through controlled performance benchmarks.
 
 Serving a Large Language Model efficiently to multiple users simultaneously is a significant engineering challenge.<br>
