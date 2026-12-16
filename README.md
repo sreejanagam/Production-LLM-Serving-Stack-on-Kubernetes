@@ -119,3 +119,16 @@ cached computations beyond the local GPU KV cache.
 - **Request Throughput:** Number of successfully completed requests per second.
 - **Prefix Cache Hit Rate:** Percentage of queried prefix tokens successfully reused from the native vLLM prefix cache.
 - **External KV Cache Hit Rate:** Percentage of queried tokens successfully retrieved from the external KV cache through LMCache.
+
+## References
+
+- [vLLM](https://github.com/vllm-project/vllm)
+- [vLLM Documentation](https://docs.vllm.ai/)
+- [vLLM Production Stack](https://github.com/vllm-project/production-stack)
+- [LMCache](https://github.com/LMCache/LMCache)
+- [LMCache Documentation](https://docs.lmcache.ai/)
+- [PagedAttention Research Paper](https://arxiv.org/abs/2309.06180)
+- [Google Kubernetes Engine (GKE)](https://cloud.google.com/kubernetes-engine/docs)
+- [Kubernetes Documentation](https://kubernetes.io/docs/)
+- [Prometheus](https://prometheus.io/docs/)
+- [Grafana](https://grafana.com/docs/)
