@@ -1,0 +1,17 @@
+# Arm A of the "vLLM vs vLLM + LMCache" experiment: the LMCache image (same vLLM build as arm B), connector NOT enabled.
+# One replica only: no second pod time-slicing the GPU, no router in the path (the experiment talks to qwen-0 directly).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+replicas:
+  - name: qwen
+    count: 1
+patches:
+  - target:
+      kind: StatefulSet
+      name: qwen
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: docker.io/lmcache/vllm-openai@sha256:59b333dfb85f32000aa16f38597cd80040e8ef19a179dba67fe48ec19d46c99c

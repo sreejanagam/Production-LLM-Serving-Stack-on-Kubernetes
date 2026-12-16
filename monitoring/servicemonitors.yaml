@@ -1,0 +1,23 @@
+# Scrape the vLLM engines. The router's ServiceMonitor is created by the Helm chart
+# (routerSpec.serviceMonitor.enabled: true in helm/router-*.yaml).
+#
+# jobLabel makes the Prometheus job name equal the value of the Service label
+# app.kubernetes.io/name, i.e. job="vllm-qwen", which is what the benchmark's --prom-job expects.
+# The per-pod label ("pod") is added automatically and is used for per-replica numbers.
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: vllm-qwen-engines
+  namespace: llm-serving
+spec:
+  jobLabel: app.kubernetes.io/name
+  namespaceSelector:
+    matchNames: [llm-serving]
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: vllm-qwen
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s
+      scrapeTimeout: 10s

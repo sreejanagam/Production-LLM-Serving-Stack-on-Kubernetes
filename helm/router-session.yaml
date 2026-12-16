@@ -1,0 +1,62 @@
+# Router values for the vLLM production-stack chart (chart version pinned in scripts/common.sh).
+# Engines are NOT deployed by this chart: they come from k8s/engine (StatefulSet), found via static discovery.
+# Install with:  scripts/set_router.sh session
+servingEngineSpec:
+  enableEngine: false
+  modelSpec: []
+
+routerSpec:
+  enableRouter: true
+  replicaCount: 1
+
+  # Pin for reproducibility once you know which image you ran (the chart default is :latest):
+  # repository: lmcache/lmstack-router
+  # tag: "<version>"
+
+  serviceDiscovery: "static"
+  # One backend per replica. Keep these in sync with replicas in k8s/engine/base/statefulset.yaml.
+  # StatefulSet DNS names are stable across pod restarts (pod IPs are not).
+  staticBackends: "http://qwen-0.qwen-headless.llm-serving.svc.cluster.local:8000,http://qwen-1.qwen-headless.llm-serving.svc.cluster.local:8000"
+  staticModels: "Qwen/Qwen2.5-1.5B-Instruct,Qwen/Qwen2.5-1.5B-Instruct"
+
+  routingLogic: "session"
+
+  # Sticky routing: same x-user-id -> same replica. The benchmark sends this header on every request.
+  # Useful for the multiturn workload; unrelated to cache reuse in the rag workload.
+  sessionKey: "x-user-id"
+
+  # Router is a Python proxy in the request path: give it real CPU so it is not the bottleneck.
+  resources:
+    requests:
+      cpu: "1"
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+
+  # The chart's default startup probe gives the router only ~20 s (5 s delay + 3 x 5 s) to pass /health.
+  # With static discovery and a cold image start that is not enough: the container is killed and the pod
+  # ends up in CrashLoopBackOff. This allows up to ~320 s. (Merged over the chart defaults.)
+  startupProbe:
+    initialDelaySeconds: 20
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 30
+    httpGet:
+      path: /health
+      port: router-port
+
+  serviceType: ClusterIP
+
+  # Scrape the router too (needs the Prometheus Operator CRDs from monitoring/ installed first).
+  serviceMonitor:
+    enabled: true
+    interval: 15s
+    scrapeTimeout: 10s
+
+  # Keep the router off the GPU nodes.
+  nodeSelectorTerms:
+    - matchExpressions:
+        - key: cloud.google.com/gke-nodepool
+          operator: In
+          values:
+            - default-pool

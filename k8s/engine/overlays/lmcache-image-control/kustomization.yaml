@@ -1,0 +1,14 @@
+# CONTROL for the LMCache experiment: the same image as the LMCache variant, but the connector is NOT enabled.
+# Compare lmcache vs this overlay (not vs baseline) so the image/vLLM version is not a confounder.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: StatefulSet
+      name: qwen
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: docker.io/lmcache/vllm-openai@sha256:59b333dfb85f32000aa16f38597cd80040e8ef19a179dba67fe48ec19d46c99c

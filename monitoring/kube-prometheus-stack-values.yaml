@@ -1,0 +1,64 @@
+# kube-prometheus-stack values for this project. Release name expected by the scripts: kube-prom-stack
+# Install:  scripts/setup.sh
+#
+# Scheduling: monitoring pods are pinned to default-pool so they never take GPU nodes.
+# If default-pool is too small, remove the nodeSelector lines.
+
+alertmanager:
+  enabled: false
+
+kubeEtcd:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeProxy:
+  enabled: false
+
+prometheusOperator:
+  nodeSelector:
+    cloud.google.com/gke-nodepool: default-pool
+
+kube-state-metrics:
+  nodeSelector:
+    cloud.google.com/gke-nodepool: default-pool
+
+prometheus:
+  prometheusSpec:
+    retention: 15d
+    scrapeInterval: 15s
+    evaluationInterval: 30s
+    # Pick up ServiceMonitors from every namespace/release, not only ones labelled for this Helm release.
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    nodeSelector:
+      cloud.google.com/gke-nodepool: default-pool
+    resources:
+      requests:
+        cpu: 500m
+        memory: 1Gi
+    # Metrics history survives pod restarts. Omit storageClassName to use the cluster default.
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 20Gi
+
+grafana:
+  # Change this, or switch to grafana.admin.existingSecret.
+  adminPassword: change-me
+  nodeSelector:
+    cloud.google.com/gke-nodepool: default-pool
+  persistence:
+    enabled: true
+    size: 5Gi
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: ALL

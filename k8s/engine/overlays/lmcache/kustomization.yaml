@@ -1,0 +1,57 @@
+# vLLM + LMCache connector (CPU offload + controller registration for kvaware routing).
+# Requires the router release to be named "vllm-router" (controller URLs below point at its Service),
+# and the router values must expose ports 9000-9002 (see helm/router-kvaware.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: StatefulSet
+      name: qwen
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/image
+        value: docker.io/lmcache/vllm-openai@sha256:59b333dfb85f32000aa16f38597cd80040e8ef19a179dba67fe48ec19d46c99c
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kv-transfer-config
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: '{"kv_connector":"LMCacheConnectorV1Dynamic","kv_role":"kv_both","kv_connector_module_path":"lmcache.integration.vllm.lmcache_connector_v1"}'
+      - op: add
+        path: /spec/template/spec/containers/0/ports/-
+        value: {containerPort: 8001, name: lmcache-worker}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: PYTHONHASHSEED, value: "123"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_USE_EXPERIMENTAL, value: "True"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_LOCAL_CPU, value: "True"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_MAX_LOCAL_CPU_SIZE, value: "1"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_LOG_LEVEL, value: "INFO"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_ENABLE_CONTROLLER, value: "True"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_LMCACHE_INSTANCE_ID, valueFrom: {fieldRef: {fieldPath: metadata.name}}}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_CONTROLLER_PULL_URL, value: "vllm-router-router-service:9000"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_CONTROLLER_REPLY_URL, value: "vllm-router-router-service:9001"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_LMCACHE_WORKER_PORTS, value: "8001"}
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: {name: LMCACHE_LMCACHE_WORKER_HEARTBEAT_TIME, value: "10"}

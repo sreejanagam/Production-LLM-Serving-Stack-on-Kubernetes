@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: qwen
+  namespace: llm-serving
+  labels:
+    app.kubernetes.io/name: vllm-qwen
+spec:
+  serviceName: qwen-headless
+  replicas: 2
+  selector:
+    matchLabels:
+      app: qwen-vllm
+  template:
+    metadata:
+      labels:
+        app: qwen-vllm
+        app.kubernetes.io/name: vllm-qwen
+    spec:
+      nodeSelector:
+        cloud.google.com/gke-nodepool: gpu-pool
+
+      # Optional: keep the two replicas on different nodes. If both pods share one physical GPU
+      # (time-slicing), "2 replicas" is NOT 2x hardware. Run scripts/diagnose.sh to check.
+      # affinity:
+      #   podAntiAffinity:
+      #     requiredDuringSchedulingIgnoredDuringExecution:
+      #     - labelSelector:
+      #         matchLabels: {app: qwen-vllm}
+      #       topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: vllm
+          image: vllm/vllm-openai:v0.10.2
+          command: ["vllm"]
+          args:
+            - serve
+            - Qwen/Qwen2.5-1.5B-Instruct
+            - --host
+            - "0.0.0.0"
+            - --port
+            - "8000"
+            - --dtype
+            - float16
+            - --max-model-len
+            - "1024"
+            - --gpu-memory-utilization
+            - "0.24"
+            - --max-num-seqs
+            - "8"
+            - --enable-prefix-caching
+            # Kept in EVERY variant so that comparisons (e.g. LMCache vs not) differ in one thing only.
+            # It lowers decode speed versus CUDA graphs; remove it from all variants to measure peak speed.
+            - --enforce-eager
+
+          env:
+            - name: LD_LIBRARY_PATH
+              value: "/usr/local/nvidia/lib64:/usr/local/cuda/compat:/usr/local/cuda/lib64"
+
+          ports:
+            - containerPort: 8000
+              name: http
+
+          resources:
+            requests:
+              cpu: "1"
+              memory: 5Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "2"
+              memory: 8Gi
+              nvidia.com/gpu: "1"
+
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 90
+
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 5
+
+          volumeMounts:
+            - name: shm
+              mountPath: /dev/shm
+
+      volumes:
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Gi

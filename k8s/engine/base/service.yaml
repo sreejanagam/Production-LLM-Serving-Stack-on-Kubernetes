@@ -1,0 +1,18 @@
+# Headless Service: gives each StatefulSet pod a stable DNS name
+# (qwen-0.qwen-headless.llm-serving.svc.cluster.local), which the router uses as a static backend,
+# and is the target of the Prometheus ServiceMonitor (job label comes from app.kubernetes.io/name).
+apiVersion: v1
+kind: Service
+metadata:
+  name: qwen-headless
+  namespace: llm-serving
+  labels:
+    app.kubernetes.io/name: vllm-qwen
+spec:
+  clusterIP: None
+  selector:
+    app: qwen-vllm
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

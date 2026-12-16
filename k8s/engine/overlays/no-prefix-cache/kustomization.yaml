@@ -1,0 +1,13 @@
+# Prefix caching OFF: the proper control for "how much does prefix caching help".
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+patches:
+  - target:
+      kind: StatefulSet
+      name: qwen
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/args/14
+        value: --no-enable-prefix-caching
